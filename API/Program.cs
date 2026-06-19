@@ -1,3 +1,4 @@
+using API.Middlewares;
 using Application.Handlers.Queries;
 using Application.Mappers;
 using Core.Repositories;
@@ -14,6 +15,10 @@ builder.Services.AddControllers();
 builder.Services.AddAutoMapper(cfg => { }, typeof(EmployeeProfile).Assembly);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+// Health checks added by Noureddine Osama
+builder.Services.AddHealthChecks();
+
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
     options.UseSqlServer(
@@ -33,8 +38,13 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+// Global Exception Handling Middleware added by Noureddine Osama
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.MapHealthChecks("/health");
 
 app.Run();
